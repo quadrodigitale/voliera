@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Voliera">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
 <link rel="icon" href="icone/icona-192.png">
@@ -57,7 +57,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .pomo::before{content:"";width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f0a37a,#b9511f 62%,#9a3f16);border:2.5px solid rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 2px rgba(255,255,255,.7);transition:transform .15s}.pomo.giu::before{transform:scale(1.35)}
 </style>
 <canvas id="tela" tabindex="0" aria-label="Modello 3D della voliera. Trascina per girare, pizzica per avvicinarti."></canvas>
-<div id="quote"><svg aria-hidden="true"></svg></div>
+<div id="velo"></div><div id="quote"><svg aria-hidden="true"></svg></div>
 <div id="attesa">Preparo muro, pali e rete…</div>
 
 <style>
@@ -76,7 +76,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;str
 </style>
 <header id="testa">
   <div class="barra vetro"><button id="nome" aria-haspopup="dialog"><span>La mia voliera</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
-  <div class="barra vetro"><div class="seg" id="modo" aria-label="Progetta o gioca"></div></div>
+  <div class="barra vetro"><div class="seg" id="modo" aria-label="Progetta o gioca"></div><button class="tondo" id="tutto" aria-label="Schermo intero" hidden><svg class="i su" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="i via" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
   <div class="barra vetro"><div class="seg" id="quando"></div></div>
   <div class="barra vetro"><button class="tondo" id="indietro" aria-label="Annulla" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="tondo" id="avanti" aria-label="Ripeti" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><claude-share hidden><button class="tondo" aria-label="Condividi"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></button></claude-share></div>
 </header>
@@ -247,7 +247,16 @@ dialog input{width:100%;height:48px;border-radius:14px;border:0;background:var(-
   <section id="gfoglio" class="vetro" hidden></section>
   <div id="gnero"></div>
 </div>
+<script>if(navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)document.documentElement.classList.add('app')</script>
 <style>
+/* iPhone e iPad: con la pagina piu' bassa dello schermo, iOS lascia una riga vuota in basso (WebKit 301108). Alta quanto lo schermo, la riga sparisce */
+html.app{height:auto;min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));overflow:visible;background:#cfcac6}html.app body{height:auto;min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));overflow:visible}
+/* iOS sfoca la cima delle app se non trova un bordo di colore pieno: le do il colore del cielo che c'e' in quel momento, cosi' la zona dell'orologio continua il cielo. Le due strisce non si vedono (background-clip:text) */
+#cima,#fondo{position:fixed;left:0;right:0;height:12px;z-index:2147483000;pointer-events:none;background-color:var(--cima,#d8d3ce);-webkit-background-clip:text;background-clip:text}#cima{top:0}#fondo{bottom:0;background-color:var(--fondov,#cfcac6)}
+#velo{display:none}html.app #velo{display:block;position:fixed;left:0;right:0;top:0;height:calc(34px - 2*env(safe-area-inset-top,0px));pointer-events:none;background:linear-gradient(var(--cima,#d8d3ce),transparent)}
+@media (orientation:landscape) and (max-height:520px){html.app #velo{display:none}}html:fullscreen #velo,html:fullscreen #cima,html:fullscreen #fondo{display:none}
+#tutto .via{display:none}html:fullscreen #tutto .via{display:block}html:fullscreen #tutto .su{display:none}
+html:fullscreen{--su-s:max(env(safe-area-inset-top,0px),env(fullscreen-inset-top,0px))}
 /* spazio per orologio, tacca e barra in basso quando gira come app */
 :root{--su-s:env(safe-area-inset-top,0px);--giu-s:env(safe-area-inset-bottom,0px);--sx-s:env(safe-area-inset-left,0px);--dx-s:env(safe-area-inset-right,0px)}
 #testa{top:calc(12px + var(--su-s));left:calc(14px + var(--sx-s));max-width:calc(100% - 28px - var(--sx-s) - var(--dx-s))}#piede{left:calc(14px + var(--sx-s));bottom:calc(12px + var(--giu-s))}
@@ -257,6 +266,7 @@ dialog input{width:100%;height:48px;border-radius:14px;border:0;background:var(-
 @media (max-width:900px){#gsu{translate:var(--sx-s) var(--su-s)}#gfoglio{translate:0 calc(var(--giu-s)*-1)}}
 @media (max-width:900px) and (max-height:520px){#gfoglio{translate:calc(var(--dx-s)*-1) 0}}
 </style>
+<div id="cima" aria-hidden="true"></div><div id="fondo" aria-hidden="true"></div>
 <script src="modello.js"></script>
 <script src="cortile.js"></script>
 <script src="piante.js"></script>
@@ -276,6 +286,7 @@ dialog input{width:100%;height:48px;border-radius:14px;border:0;background:var(-
 <script src="gioco.js"></script>
 <script src="progetto.js"></script>
 <script src="app.js"></script>
+<script src="pieno.js"></script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
