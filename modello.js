@@ -488,6 +488,10 @@ function alberiTutti(){const R=rngOf(5),A=ALBERI.map(([x,z,h,t,w])=>[x,z,w||h*1.
   for(let i=0;i<190;i++){const a=i/190*6.283+R()*.02,d=112+R()*46,r=R();add(12+Math.cos(a)*d*1.05,Math.sin(a)*d,5.5+R()*4,r<.34?0:r<.46?1:r<.74?2:r<.86?5:3)}
   for(const[x,z,w,h,t]of[[-27.7,-1.2,2.6,2.7,1],[-27.6,-4.2,2.4,2.5,1],[-23.2,-9.4,3.8,3.6,1],[-25.6,-13.4,2.4,2.3,1],[-25.6,-17.6,2.2,2.2,1],[-58,4,7,8,2],[-57,-8,6,7,4],[23.4,-9.2,2.6,2.5,5],[33.4,-24.6,3.4,3.6,1],[12.6,-24.8,2,2.6,1],[55,-26,3.4,3.4,1],[80,8,6,5.4,0],[82,22,7,6,0],[84,40,6,5,3],[9,46.8,3,2.6,3],[33,46,2.6,2.4,1]])A.push([x,z,w,h*(R()<.5?-1:1),t]);
   return A}
+// gli alberi disegnati come sagome: quelli dentro i muri hanno un nome e si possono tagliare come gli altri
+const idP=(k,x,z)=>k+Math.round(x*10)+'_'+Math.round(z*10),FUORI=[];
+function sagomeQui(A){FUORI.length=0;for(const a of A){const[x,z,w,h_,t]=a,h=Math.abs(h_);if(MAPPA.confine(x,z)<.25||x<-28.5){if(h>1.8&&MAPPA.confine(x,z)>-60)FUORI.push([x,z,w,h]);continue}
+  const id=a[5]=idP('q',x,z);NATURA.set(id,{id,t:h>1.55?'albero':'cespuglio',nome:h>1.55?['Fragno','Albero spoglio','Albero','Alberello','Leccio','Ulivo'][t]:null,sg:t,x,z,h:h*.55,r:h>1.55?.5:.45,n:Math.max(1,Math.round(h*1.5)),H:h,R:w*.40,M:null,i0:0,i1:0})}return A}
 // altezza del terreno: gradone di roccia in fondo al piazzale, salita verso il muro a ovest (stessa formula nella scena)
 const liscio=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // bordo del seminato verso il muro a sud: tra il muro e il campo resta la strada d'erba con gli alberi. Quanto e' larga, punto per punto
@@ -541,7 +545,7 @@ function costruisciCampagna(){const M=new Mesh(1300000),net=[];M.lo=true;
   gia(48.6,27.6,970);gia(24.6,16.6,978);
   for(const[z,d]of[[27.45,1],[24.75,-1]]){M.tubo([-18.6,-.1,z],[-18.62,2.05,z],.07,[126,94,70],3,9,.06);M.tubo([-18.66,1.6,z],[-18.7,.85,z+d*1.1],.022,[52,98,76],2,6)}
   // muretto vecchio con l'edera verso sud
-  lungo([-18.6,-3],[-18.6,-20],.85,.5,{seed:980,gr:.95,interno:true,testa:[true,false]});
+  lungo([-18.6,-3],[-18.6,-20],.85,.5,{seed:980,gr:.95,interno:true,testa:[true,true]});
   // gradone di roccia in fondo al piazzale e sponda lungo il tratturo
   roccia(M,[-10.7,28.95],[31.5,28.95],[0,-1],21);roccia(M,[-10.72,48.8],[-10.72,28.8],[-1,0],37,.9);
   M.blocco((a,b,c)=>[13.4+a,1.84+b,30.1+c],3.1,.46,.55,.03,.012,77,[222,210,190],1,1,.7);
@@ -608,7 +612,7 @@ function costruisciVerde(){const M=new Mesh(560000),R=rngOf(733),sec=STAG==='est
   T_('t2','albero',-21.4,46.2,2.7,[[0,1.75,0,.95,.72],[.4,1.5,.35,.75,.6],[-.45,1.5,-.2,.75,.6],[0,2.25,0,.6,.45]],[[62,88,48],[78,106,56],[50,72,40]],[56,78,44],.085);T_('t3','cespuglio',-19.35,45.3,1.6,[[0,.95,0,.55,.7],[.1,.6,.35,.45,.5]],[[146,156,138],[126,140,120],[164,172,152]],[112,124,104],.07);
   // alberi da frutto dell'orto e ciuffi lungo il muretto
   verdeCortile(M,R,nz,ed,T_,{sec,pr,au});
-  {const L=[['mandorlo',2.7,3.1,-23.5,42.2],['melograno',1.6,2.7,-23.5,38.5],['melograno',3.0,3.5,-23.4,33.4],['mandorlo',3.0,3.6,-23.35,28.75],['fico',4.2,3.1,-24.15,20.15],['yucca',1.7,1.9,-25.5,-9.9],['yucca',1.4,1.5,-25.6,-11.6],['agave',1.5,1.0,-25.4,-12.8],['yucca',2.2,3.1,-46.4,23.9]].map(([t,w,h,X,Z],i)=>{const vest=vesti(t);return{t,w,h,X,Z,i:i+70,vest,st:T_STAG(t),spoglio:vest==='nudo',fiore:vest==='fiore',og:false,tut:false}}),T=costruisciAlberi(L);for(let j=0;j<T.n;j++){const k=j*4;M.v(T.p[j*3],T.p[j*3+1],T.p[j*3+2],T.q[k]/127,T.q[k+1]/127,T.q[k+2]/127,T.q[k+3],[T.c[k],T.c[k+1],T.c[k+2]],T.c[k+3]/255)}}
+  {const L=[['mandorlo',2.7,3.1,-23.5,42.2],['melograno',1.6,2.7,-23.5,38.5],['melograno',3.0,3.5,-23.4,33.4],['mandorlo',3.0,3.6,-23.35,28.75],['fico',4.2,3.1,-24.15,20.15],['yucca',1.7,1.9,-25.5,-9.9],['yucca',1.4,1.5,-25.6,-11.6],['agave',1.5,1.0,-25.4,-12.8],['yucca',2.2,3.1,-46.4,23.9]].map(([t,w,h,X,Z],i)=>{const vest=vesti(t);return{t,w,h,X,Z,i:i+70,vest,st:T_STAG(t),spoglio:vest==='nudo',fiore:vest==='fiore',og:false,tut:false}});for(const a of L)nat(M,'g'+a.i,a.h>1.2&&a.t!=='yucca'?'albero':'cespuglio',a.X,a.Z,a.h*.55,Math.max(.4,a.w*.2),()=>{const T=costruisciAlberi([a]);for(let j=0;j<T.n;j++){const k=j*4;M.v(T.p[j*3],T.p[j*3+1],T.p[j*3+2],T.q[k]/127,T.q[k+1]/127,T.q[k+2]/127,T.q[k+3],[T.c[k],T.c[k+1],T.c[k+2]],T.c[k+3]/255)}},{n:Math.max(1,Math.round(a.h*1.5)),nome:ALBERI_T[a.t]?.n,H:a.h,R:a.w*.45})}
   for(let i=0;i<10;i++){const z=31.8+i*1.35+R()*.4,x=-19.16;for(let k=0;k<46;k++){const A=R()*6.283,l=.2+R()*.24,q=.4+R()*.6,b=[x+(R()-.5)*.14,0,z+(R()-.5)*.24],e=[b[0]+Math.cos(A)*l*q,l*(1-q*.35),b[2]+Math.sin(A)*l*q],w=[-Math.sin(A)*.012,0,Math.cos(A)*.012],c=nz(sec?[146,150,82]:[86,132,52],.75+R()*.5),h=b.map((v,j)=>lerp(v,e[j],.55)+(j===1?.05:0));M.quad(b,b.map((v,j)=>v+w[j]),h.map((v,j)=>v+w[j]),h,null,7,c,.45,.45,1,1);M.tri(h,h.map((v,j)=>v+w[j]),e,null,7,c)}}
   for(const[z,w,h]of[[42.6,2.2,.6],[36.6,1.6,.5],[31.6,1.6,.5]])ed([-24.17,z],[0,1],[1,0],w,.05,h,140+z|0);
   // piante nei vasi e un cespo di erba alta davanti ai trulli
@@ -653,27 +657,30 @@ function costruisciOggi(S,D){const M=new Mesh(30000),r=S.tubo/2000,H=S.H,f=D.lat
   return{M,fosse:fosse.map(([s,a,b])=>[s,a,b,-L-.1,L+.1])}}
 
 // Siepe di lillà intorno al pozzo nero: spoglia d'inverno, fiorita in primavera
-function costruisciSiepe(cx,cz,x0){const M=new Mesh(60000),R=rngOf(321);if(x0<15)mucchi(M,[x0,0],[16,-.2],1,Math.round((16-x0)*34),64,.07,.2);const n0=M.n;
+function costruisciSiepe(cx,cz,x0){const M=new Mesh(60000),R=rngOf(321);if(x0<15)mucchi(M,[x0,0],[16,-.2],1,Math.round((16-x0)*34),64,.07,.2);
   M.blocco((x,y,z)=>[cx+x,.07+y,cz+z],3.2,.16,2.7,.02,.012,3,[172,164,150],4);M.blocco((x,y,z)=>[cx+x,.18+y,cz+z],.7,.07,.7,.015,.003,4,[142,140,134],8);
-  for(let k=0;k<17;k++){const A=k/17*6.283+(R()-.5)*.14,r=2.2+(R()-.5)*.35,bx=cx+Math.cos(A)*r*1.15,bz=cz+Math.sin(A)*r;
+  for(let k=0;k<17;k++){const A=k/17*6.283+(R()-.5)*.14,r=2.2+(R()-.5)*.35,bx=cx+Math.cos(A)*r*1.15,bz=cz+Math.sin(A)*r,n0=M.n;
     for(let i=0;i<30;i++){const B=R()*6.283,q=R()*.34,o=.12+R()*.42,h=1.35+R()*1.05,g=.8+R()*.4,c=[122*g,103*g,82*g],a=[bx+Math.cos(B)*q,0,bz+Math.sin(B)*q],m=[a[0]+Math.cos(B)*o*.35+(R()-.5)*.1,h*.55,a[2]+Math.sin(B)*o*.35+(R()-.5)*.1],e=[a[0]+Math.cos(B)*o+(R()-.5)*.16,h,a[2]+Math.sin(B)*o+(R()-.5)*.16];
       M.tubo(a,m,.011,c,3,3,.008);M.tubo(m,e,.008,c,3,3,.003);for(let j=0;j<2;j++){const t=.2+R()*.7,p=m.map((v,n)=>lerp(v,e[n],t)),D=R()*6.283;M.tubo(p,[p[0]+Math.cos(D)*.18,p[1]+.2+R()*.12,p[2]+Math.sin(D)*.18],.004,c,3,3,.002)}
       if(STAG!=='inverno'){const pl=STAG==='autunno'?[[176,166,70],[150,146,62],[192,160,70]]:STAG==='primavera'?[[116,152,66],[134,168,80]]:[[82,118,54],[96,132,62]];for(let j=0;j<(STAG==='autunno'?6:13);j++){const t=.25+R()*.8,p=m.map((v,n)=>lerp(v,e[n],t)+(R()-.5)*.2),D=R()*6.283,l=.05+R()*.05,g=.78+R()*.4,q=pl[R()*pl.length|0].map(v=>v*g),n=[p[0]-cx,(p[1]-.7)*1.4,p[2]-cz],k=Math.hypot(...n)||1,u=[Math.cos(D)*l,(R()-.5)*l,Math.sin(D)*l],w=[-Math.sin(D)*l*.42,l*.2,Math.cos(D)*l*.42],P=(a,b)=>p.map((v,i)=>v+u[i]*a+w[i]*b);for(const v of[P(-1,0),P(0,1),P(1,0),P(-1,0),P(1,0),P(0,-1)])M.v(...v,n[0]/k,n[1]/k,n[2]/k,7,q,.6+.4*t)}
        if(STAG==='primavera'&&R()<.55)for(let j=0;j<26;j++){const t=j/26,a=R()*6.283,q=(1-t)*.055+.008,p=[e[0]+Math.cos(a)*q,e[1]-.03+t*.2,e[2]+Math.sin(a)*q],o=.013+R()*.008,g=.86+R()*.2;M.quad([p[0]-o,p[1]-o,p[2]],[p[0]+o*.3,p[1]-o,p[2]+o],[p[0]+o,p[1]+o,p[2]],[p[0]-o*.3,p[1]+o,p[2]-o],[e[0],p[1],e[2]],7,[178*g,142*g,204*g])}}}
-    for(let i=0;i<16;i++){const B=R()*6.283,q=R()*.5,p=[bx+Math.cos(B)*q,.05+R()*.35,bz+Math.sin(B)*q],D=R()*6.283,s=.06+R()*.06,g=.7+R()*.5;M.tri(p,[p[0]+Math.cos(D)*s,p[1]+s,p[2]+Math.sin(D)*s],[p[0]+Math.cos(D+1.1)*s,p[1]+s*.8,p[2]+Math.sin(D+1.1)*s],null,7,[74*g,98*g,46*g],.7,1,1)}}
-  NATURA.set('siepe',{id:'siepe',t:'siepe',x:cx,z:cz,h:.9,r:2.3,n:8,M,i0:n0,i1:M.n});
+    for(let i=0;i<16;i++){const B=R()*6.283,q=R()*.5,p=[bx+Math.cos(B)*q,.05+R()*.35,bz+Math.sin(B)*q],D=R()*6.283,s=.06+R()*.06,g=.7+R()*.5;M.tri(p,[p[0]+Math.cos(D)*s,p[1]+s,p[2]+Math.sin(D)*s],[p[0]+Math.cos(D+1.1)*s,p[1]+s*.8,p[2]+Math.sin(D+1.1)*s],null,7,[74*g,98*g,46*g],.7,1,1)}
+    NATURA.set('sp'+k,{id:'sp'+k,t:'siepe',x:bx,z:bz,h:1.8,r:.5,n:1,H:2.1,R:.6,M,i0:n0,i1:M.n})}
   return M}
 
 // Rosmarino grande in fondo alla casetta: xr = lato verso la casetta, lun = larghezza, h = altezza
 function costruisciRosmarino(xr,lun,h){const M=new Mesh(60000),R=rngOf(808),n=Math.max(4,Math.round(lun/.5));
   muro(M,[xr-1.62,0,lun/2+.12],[1,0,0],[0,0,1],1.5,.46,.3,{stile:'antico',seed:311,interno:false,testa:[true,false]});muro(M,[xr-1.62,0,-lun/2],[0,0,1],[-1,0,0],lun+.1,.42,.3,{stile:'antico',seed:317,interno:false,testa:[false,false]});
+  const r0=M.n;
   for(let i=0;i<n;i++){const z=((i+.5)/n-.5)*lun*.9+(R()-.5)*.14,x=xr-.8+(R()-.5)*.3,b=1-Math.abs((i+.5)/n-.5)*.55,ry=h*(.80+.2*R())*b,rx=.62+.16*R(),rz=lun/n*.95+.12;M.sfera([x,ry*.40,z],rx*.80,ry*.50,rz*.82,[50,58,42],0,12,8,.55);
     const pf=STAG==='primavera'?.13:STAG==='inverno'?.06:.02;for(let k=0;k<430;k++){const A=R()*6.283,v=R()**.75,s=Math.sqrt(1-v*v*.96),d=[Math.cos(A)*s,v,Math.sin(A)*s],p=[x+d[0]*rx*(.72+.2*R()),ry*.12+d[1]*ry*.72,z+d[2]*rz*(.78+.2*R())],l=.13+R()*.17,u=[d[0]*.55+(R()-.5)*.35,.75+R()*.4,d[2]*.55+(R()-.5)*.35],m=Math.hypot(...u),e=p.map((q,j)=>q+u[j]/m*l),g=.72+R()*.5,c=R()<pf?[150,160,206]:R()<.35?[122*g,136*g,112*g]:[86*g,104*g,74*g],B=R()*3.14;
       for(const a of[B,B+1.57]){const w=.02,X=Math.cos(a)*w,Z=Math.sin(a)*w;M.tri([p[0]-X,p[1],p[2]-Z],[p[0]+X,p[1],p[2]+Z],e,null,7,c,.55,.55,1)}
       const f=p.map((q,j)=>lerp(q,e[j],.45)),X=Math.cos(B)*.045,Z=Math.sin(B)*.045;M.tri(f,[f[0]+X,f[1]+.035,f[2]+Z],[f[0]+X*.4,f[1]+.055,f[2]+Z*.4],null,7,c,.7,1,1);M.tri(f,[f[0]-X,f[1]+.035,f[2]-Z],[f[0]-X*.4,f[1]+.055,f[2]-Z*.4],null,7,c,.7,1,1)}}
+  NATURA.set('r0',{id:'r0',t:'cespuglio',nome:'Rosmarino',x:xr-.8,z:0,h:h,r:.8,n:2,H:h,R:Math.max(.8,lun*.4),M,i0:r0,i1:M.n});
   // le due palme spelacchiate all'angolo della casetta e il masso davanti
   const palma=(x,z,H,r)=>{const n=Math.round(H/.075);for(let i=0;i<n;i++){const y=i*H/n,q=r*(1+.10*Math.sin(i*1.9)),dx=.10*Math.sin(y*1.1),g=.72+.42*hsh(i,3,77);M.tubo([x+dx,y,z],[x+dx,y+H/n*1.25,z],q*.86,[104*g,84*g,68*g],3,9,q*1.10);for(let k=0;k<5;k++){const a=k*1.2566+i*.9,c=Math.cos(a),s=Math.sin(a);M.tri([x+dx+c*q,y,z+s*q],[x+dx+c*(q+.055),y+.075,z+s*(q+.055)],[x+dx+c*q-s*.05,y+.03,z+s*q+c*.05],[x,y,z],3,[126*g,102*g,82*g],.8,1,.8)}}return[x+.10*Math.sin(H*1.1),H,z]};
-  const zp=lun/2+.42,t=palma(xr+.62,zp,2.75,.155);palma(xr+.08,zp+.05,1.05,.15);for(let i=0;i<14;i++){const A=i*2.4,el=.5+.9*R(),l=.32+.2*R(),e=[t[0]+Math.cos(A)*Math.cos(el)*l,t[1]+Math.sin(el)*l,t[2]+Math.sin(A)*Math.cos(el)*l],u=[Math.cos(A),Math.sin(A)],g=.75+.5*R();M.tubo(t,e,.007,[120,128,84],7,3,.005);for(let k=0;k<9;k++){const a=(k/8-.5)*2.4,r=.22,f=[e[0]+(u[0]*Math.cos(a)-u[1]*Math.sin(a))*r,e[1]+r*.45*Math.cos(a),e[2]+(u[1]*Math.cos(a)+u[0]*Math.sin(a))*r],w=.012;M.tri([e[0]-u[1]*w,e[1],e[2]+u[0]*w],[e[0]+u[1]*w,e[1],e[2]-u[0]*w],f,null,7,[92*g,118*g,66*g],.8,.8,1)}}
+  const zp=lun/2+.42,r1=M.n;palma(xr+.08,zp+.05,1.05,.15);const r2=M.n;NATURA.set('r1',{id:'r1',t:'albero',nome:'Palma bassa',x:xr+.08,z:zp+.05,h:1,r:.4,n:1,H:1.05,R:.3,M,i0:r1,i1:r2});const t=palma(xr+.62,zp,2.75,.155);for(let i=0;i<14;i++){const A=i*2.4,el=.5+.9*R(),l=.32+.2*R(),e=[t[0]+Math.cos(A)*Math.cos(el)*l,t[1]+Math.sin(el)*l,t[2]+Math.sin(A)*Math.cos(el)*l],u=[Math.cos(A),Math.sin(A)],g=.75+.5*R();M.tubo(t,e,.007,[120,128,84],7,3,.005);for(let k=0;k<9;k++){const a=(k/8-.5)*2.4,r=.22,f=[e[0]+(u[0]*Math.cos(a)-u[1]*Math.sin(a))*r,e[1]+r*.45*Math.cos(a),e[2]+(u[1]*Math.cos(a)+u[0]*Math.sin(a))*r],w=.012;M.tri([e[0]-u[1]*w,e[1],e[2]+u[0]*w],[e[0]+u[1]*w,e[1],e[2]-u[0]*w],f,null,7,[92*g,118*g,66*g],.8,.8,1)}}
+  NATURA.set('r2',{id:'r2',t:'albero',nome:'Palma',x:xr+.62,z:zp,h:1.6,r:.45,n:4,H:3,R:.6,M,i0:r2,i1:M.n});
   M.roccia([xr-.75,.30,zp+.75],.62,.44,.50,1207,[186,172,150],1,.4,2);
   return M}
 

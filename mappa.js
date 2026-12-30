@@ -1,7 +1,7 @@
 // Dove si cammina e dove si costruisce: griglia del terreno presa dalla stessa mappa della grafica.
 "use strict";
 const MAPPA=(()=>{const C=.4,X0=-36.2,Z0=-32,NX=287,NZ=216,cel=(x,z)=>[Math.floor((x-X0)/C),Math.floor((z-Z0)/C)],pos=(i,j)=>[X0+(i+.5)*C,Z0+(j+.5)*C],idx=(i,j)=>i+j*NX,dentro=(i,j)=>i>=0&&j>=0&&i<NX&&j<NZ;
-const TRONCHI=[[55.6,-24.7,.3],[49.4,-24.1,.15],[43.6,-22.7,.3],[40.2,-19.6,.18],[18.7,-22.5,.38],[19.4,-19.7,.18],[14.6,-22.4,.12],[5.5,-23.2,.08],[24.2,-23.6,.12],[33.4,-24.6,.15],[12.6,-24.8,.15],[55,-26,.15],[64.5,-26,.15],[62,-17,.15],[63.5,-12,.15],[68.5,-7,.22],[9,46.8,.15],[33,46,.15],[28.4,.9,.35,'n53'],[28.4,-21.6,.3,'n71'],[6.4,-22.6,.3,'n67'],[15.3,39,.3,'n44'],[19,-.6,.8,'m0'],[20.4,.3,.6,'m1'],[18.1,.5,.5,'m2'],[22.2,-.3,.4,'m4'],[14.6,25.5,.9,'cat'],[-21.45,30.6,.75],[-23.2,30.6,.6,'k705'],[-19.35,16.3,.3],[-23.4,23.55,.3,'t0'],[-21.4,46.2,.5,'t2'],[-20.35,17.35,.6],[-21.5,17.3,.5],[-22.75,17.15,.65],[-21.7,21.2,.85],[-22.8,23.2,.6],[-24.15,20.15,.2],[-24.05,16.55,.12,'c4'],[-21.35,1.75,.5,'c1'],[-20.2,1.55,.55],[-22.3,7.5,.6,'c0'],[-21.6,11.8,1.1],[-24.8,-1.2,.45,'c2'],[-20.6,-26.1,.25,'c3'],[-26.56,30.1,.72],[-26.56,31.95,.7],[-26.75,28.75,.2],[-29,27.9,.3],[-32.4,27.2,.5],[-33.05,24.2,.25],[-23.35,28.75,.15]];
+const TRONCHI=[[55.6,-24.7,.3],[49.4,-24.1,.15],[43.6,-22.7,.3],[40.2,-19.6,.18],[18.7,-22.5,.38],[19.4,-19.7,.18],[14.6,-22.4,.12],[5.5,-23.2,.08],[24.2,-23.6,.12],[33.4,-24.6,.15],[12.6,-24.8,.15],[55,-26,.15],[64.5,-26,.15],[62,-17,.15],[63.5,-12,.15],[68.5,-7,.22],[9,46.8,.15],[33,46,.15],[28.4,.9,.35,'n53'],[28.4,-21.6,.3,'n71'],[6.4,-22.6,.3,'n67'],[15.3,39,.3,'n44'],[19,-.6,.8,'m0'],[20.4,.3,.6,'m1'],[18.1,.5,.5,'m2'],[22.2,-.3,.4,'m4'],[14.6,25.5,.9,'cat'],[-21.45,30.6,.75],[-23.2,30.6,.6,'k705'],[-19.35,16.3,.3],[-23.4,23.55,.3,'t0'],[-21.4,46.2,.5,'t2'],[-20.35,17.35,.6],[-21.5,17.3,.5],[-22.75,17.15,.65],[-21.7,21.2,.85],[-22.8,23.2,.6],[-24.15,20.15,.2,'g74'],[-24.05,16.55,.12,'c4'],[-21.35,1.75,.5,'c1'],[-20.2,1.55,.55],[-22.3,7.5,.6,'c0'],[-21.6,11.8,1.1],[-24.8,-1.2,.45,'c2'],[-20.6,-26.1,.25,'c3'],[-26.56,30.1,.72],[-26.56,31.95,.7],[-26.75,28.75,.2],[-29,27.9,.3],[-32.4,27.2,.5],[-33.05,24.2,.25],[-23.35,28.75,.15,'g73']];
 // il terreno: casa, veranda, muretti, gradone
 // i muri di confine: positivo dentro, misurato dalla faccia del muro
 const sud=x=>x<42.65?-26.65-(Math.max(-11.9,x)+11.9)*.02198:-27.85-(x-42.6)*.1294,est=z=>62.34+(z+30.8)*.17794,nord=x=>x<-10.4?48.6:49.07+(x+11.6)*.04535,confine=(x,z)=>Math.min(z-sud(x),est(z)-x,nord(x)-z);
@@ -24,11 +24,13 @@ function segna(M,x,z,hx,hz,a=0,v=1,g=.1){const A=a*Math.PI/180,c=Math.cos(A),s=M
 const tratto=(M,x0,z0,x1,z1,t,v=1)=>segna(M,(x0+x1)/2,(z0+z1)/2,Math.hypot(x1-x0,z1-z0)/2,t/2,-Math.atan2(z1-z0,x1-x0)*180/Math.PI,v);
 // tutto quello che c'è: terreno, voliera disegnata (D di disponi), cose costruite nel gioco
 function costruisci(S,D,G,COSE,misure){const M=nuova();for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const[x,z]=pos(i,j);if(fermo(x,z))M[idx(i,j)]=1}
- const via=G?.tolti||[];for(const[x,z,r,id]of TRONCHI)if(!id||!via.includes(id))segna(M,x,z,r,r);
+ const via=G?.tolti||[];for(const[x,z,r,id]of TRONCHI)if(!via.includes(id||idP('q',x,z)))segna(M,x,z,r,r);
  if(D){const P=(f,u,e)=>[f.o[0]+f.U[0]*u+f.N[0]*e,f.o[2]+f.U[2]*u+f.N[2]*e];for(const l of['front','right','back','left']){const f=D.lati[l],g=D.cancello?.lato===l?D.cancello:null;for(const[a,b]of g?[[0,g.s0],[g.s1,f.len]]:[[0,f.len]])if(b-a>.05)tratto(M,...P(f,a,0),...P(f,b,0),S.mt)}
   for(const w of D.interni)for(const[a,b]of w.u0!=null?[[w.a,w.u0],[w.u1,w.b]]:[[w.a,w.b]])if(b-a>.05)tratto(M,...P(w.f,a,0),...P(w.f,b,0),Math.max(.1,w.t));
   if(D.casa){const c=D.casa,f=D.lati[c.lato],a=P(f,c.s0,0),b=P(f,c.s1,c.d);segna(M,(a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(a[0]-b[0])/2,Math.abs(a[1]-b[1])/2)}for(const a of D.arredi)segna(M,a.X,a.Z,a.pi?.15:a.hx,a.pi?.15:a.hz,0,1,0);
-  const cx=Math.min(-11.2,-S.L/2-3);if(!via.includes('siepe'))segna(M,cx,-(S.P/2+4),2.3,2)}
+  }
+ // il pozzo nero resta, i cespugli di lilla' intorno solo se ci sono
+ {const q=NATURA.get('sp0');if(q?.M){let x=0,z=0;for(let k=0;k<17;k++){const p=NATURA.get('sp'+k);x+=p.x/17;z+=p.z/17;if(!via.includes(p.id))segna(M,p.x,p.z,.42,.42)}segna(M,x,z,1.3,1.1)}}
  for(const o of G?.cose||[]){const c=COSE[o.t];if(c.passa||['chianche','vialetto','ghiaia','pergola'].includes(o.t))continue;const[w,d]=misure(o);segna(M,o.X,o.Z,w/2,d/2,o.r)}return M}
 // dove possono andare gli animali: dappertutto, campo seminato compreso, meno l'orto recintato davanti alla casa e la strada
 const vietato=(x,z)=>x<-18&&(z>15.2||z<-3||x<-25.4);
@@ -49,5 +51,5 @@ function strada(M,x0,z0,x1,z1){const s=vicino(M,x0,z0),t=vicino(M,x1,z1);if(!s||
  const arr=n===T;n=arr?T:bn;const R=[];while(n>=0){R.push(pos(n%NX,n/NX|0));n=da[n]}R.reverse();const O=[R[0]];let i=0;while(i<R.length-1){let j=Math.min(R.length-1,i+60);while(j>i+1&&!linea(M,...R[i],...R[j]))j--;O.push(R[j]);i=j}return{punti:O,arriva:arr,lunga:O.reduce((a,p,i)=>i?a+Math.hypot(p[0]-O[i-1][0],p[1]-O[i-1][1]):0,0)}}
 // ci sta una cosa larga w x d girata di r? gx = lascia passare il contadino
 function ciSta(M,x,z,w,d,r=0){const A=r*Math.PI/180,c=Math.cos(A),s=Math.sin(A),n=Math.max(1,Math.ceil(w/.3)),m=Math.max(1,Math.ceil(d/.3));for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const u=(i/n-.5)*w,v=(j/m-.5)*d;if(!libero(M,x+u*c+v*s,z-u*s+v*c))return false}return true}
-return{TRONCHI,C,NX,NZ,X0,Z0,confine,vietato,porteDi,animali,regione,fermo,costruisci,segna,libero,vicino,linea,strada,ciSta,cel,pos,idx}})();
+return{lati:(x,z)=>[z-sud(x),est(z)-x,nord(x)-z],TRONCHI,C,NX,NZ,X0,Z0,confine,vietato,porteDi,animali,regione,fermo,costruisci,segna,libero,vicino,linea,strada,ciSta,cel,pos,idx}})();
 if(typeof module!=='undefined')module.exports=MAPPA;
