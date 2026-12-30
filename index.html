@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#d8d3ce">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Voliera">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="icon" href="icone/icona-192.png">
+<title>La mia voliera</title>
+<meta name="description" content="Progetto 3D della voliera, con il gioco della campagna">
+<style>
+:root{color-scheme:light;--ink:light-dark(#141416,#fbfbfd);--sub:light-dark(rgba(20,20,24,.84),rgba(255,255,255,.80));--solid:light-dark(#f4f3ef,#26272b);--riga:light-dark(rgba(20,20,24,.13),rgba(255,255,255,.17));
+--fondo:light-dark(rgba(255,255,255,.26),rgba(255,255,255,.13));--su:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.24));--acc:light-dark(#8a3410,#ffb48a);--sopra:#fff;--tinta:linear-gradient(170deg,rgba(206,98,50,.86),rgba(160,64,26,.80));
+--lente:linear-gradient(165deg,light-dark(rgba(255,255,255,.44),rgba(255,255,255,.20)),light-dark(rgba(255,255,255,.16),rgba(255,255,255,.06)) 42%,light-dark(rgba(255,255,255,.30),rgba(255,255,255,.12)));--lente2:linear-gradient(165deg,light-dark(rgba(255,255,255,.60),rgba(34,38,50,.44)),light-dark(rgba(255,255,255,.40),rgba(24,28,38,.40)));
+--bordo:linear-gradient(155deg,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.26)),rgba(255,255,255,.12) 40%,rgba(255,255,255,.10) 60%,light-dark(rgba(255,255,255,.38),rgba(255,255,255,.18)));--rilievo:inset 0 .5px 0 light-dark(rgba(255,255,255,.34),rgba(255,255,255,.12));
+--om:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(10,14,20,.20),inset 0 0 14px light-dark(rgba(255,255,255,.22),rgba(255,255,255,.07))}
+body.scuro{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#cfcac6;color:var(--ink);font:400 16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* vetro liquido: si vede la campagna dietro, il bordo prende la luce */
+.vetro{background:var(--lente);-webkit-backdrop-filter:blur(9px) saturate(200%) contrast(var(--con,.70)) brightness(var(--lum,1.26));backdrop-filter:blur(9px) saturate(200%) contrast(var(--con,.70)) brightness(var(--lum,1.26));box-shadow:var(--om);text-shadow:0 0 9px light-dark(rgba(255,255,255,.60),rgba(0,0,0,.45))}
+body.scuro{--lum:.86;--con:1}
+.vetro::before,.pieno::before,.lente::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:.75px;background:var(--bordo);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:1}
+#pann,#gfoglio,#menust{background:var(--lente2);-webkit-backdrop-filter:blur(20px) saturate(200%) contrast(var(--con,.74)) brightness(var(--lum,1.22));backdrop-filter:blur(20px) saturate(200%) contrast(var(--con,.74)) brightness(var(--lum,1.22))}
+.vetro button{transition:transform .32s cubic-bezier(.3,1.7,.5,1),background .2s}.vetro button:active,button.vetro:active{scale:.955}
+@media (prefers-reduced-transparency:reduce){.vetro,#pann,#gfoglio,#menust{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* vetro vero: lo disegna il motore 3D dietro ai comandi, qui restano solo le scritte */
+.vetro,.quota,dialog{color:var(--ink)}.vetro.scuro,.quota.scuro,dialog.scuro{color-scheme:dark}.vgl .vetro:not(.scuro),.vgl .quota:not(.scuro),.vgl dialog:not(.scuro){color-scheme:light}
+.vgl .vetro,.vgl #pann,.vgl #gfoglio,.vgl #menust,.vgl #gleva,.vgl #gleva i,.vgl .quota,.vgl dialog{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
+.vgl .vetro::before{display:none}.sotto{visibility:hidden}
+.vgl .vetro,.vgl .quota,.vgl dialog{text-shadow:0 0 7px light-dark(rgba(255,255,255,.55),rgba(0,0,0,.42)),0 0 1.5px light-dark(rgba(255,255,255,.45),rgba(0,0,0,.45))}
+.vgl .scuro svg.i{filter:drop-shadow(0 0 2px rgba(0,0,0,.45))}
+.vgl .barra .seg button[aria-pressed=true],.vgl #gopz .seg button[aria-pressed=true],.vgl #gatt button[aria-pressed=true]{background:none!important;box-shadow:none!important}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#tela{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}#tela:active{cursor:grabbing}
+#attesa{position:fixed;inset:0;display:grid;place-content:center;text-align:center;font-size:19px;color:#3b3530;background:#d8d3ce;transition:opacity .5s;pointer-events:none}#attesa.via{opacity:0}body:has(#attesa:not(.via)) :is(#testa,#piede,#pann,#quote,#gioco,#dritta){visibility:hidden}
+#quote{position:fixed;inset:0;pointer-events:none;overflow:hidden}#quote svg{position:absolute;inset:0;width:100%;height:100%}
+#quote line{stroke:#fff;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
+.quota,.pomo{position:absolute;left:0;top:0;will-change:transform}
+.quota{padding:4px 11px;border-radius:99px;background:linear-gradient(165deg,rgba(255,255,255,.66),rgba(255,255,255,.42));-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:blur(8px) saturate(180%);border:1px solid rgba(255,255,255,.70);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}
+.pomo{width:48px;height:48px;pointer-events:auto;touch-action:none;display:grid;place-items:center;border-radius:50%}
+.pomo::before{content:"";width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f0a37a,#b9511f 62%,#9a3f16);border:2.5px solid rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 1px 2px rgba(255,255,255,.7);transition:transform .15s}.pomo.giu::before{transform:scale(1.35)}
+</style>
+<canvas id="tela" tabindex="0" aria-label="Modello 3D della voliera. Trascina per girare, pizzica per avvicinarti."></canvas>
+<div id="quote"><svg aria-hidden="true"></svg></div>
+<div id="attesa">Preparo muro, pali e rete…</div>
+
+<style>
+#testa{position:fixed;left:16px;top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:calc(100% - 32px)}
+.barra{position:relative;display:flex;align-items:center;border-radius:22px;padding:4px}
+.tondo{width:44px;height:40px;border-radius:18px;display:grid;place-items:center;flex:none}.tondo:disabled{opacity:.32;cursor:default}.tondo[aria-pressed=true]{background:var(--fondo);color:var(--acc)}
+#nome{display:flex;align-items:center;gap:7px;height:40px;padding:0 8px 0 13px;border-radius:18px;font-weight:600;font-size:17px;max-width:270px}#nome span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nome svg{width:16px;height:16px;flex:none;opacity:.6}
+#piede{position:fixed;left:16px;bottom:16px;display:flex;gap:10px;flex-wrap:wrap}
+@media (min-width:761px) and (orientation:landscape){#piede{right:380px}.intero #piede{right:16px}#piede.giu{right:170px}}
+.seg{display:flex;background:var(--fondo);border-radius:13px;padding:3px}.barra .seg{background:none;padding:0}
+.seg button{flex:1 1 auto;min-height:38px;padding:0 10px;border-radius:10px;font-size:15px;font-weight:500;white-space:nowrap}.barra .seg button{min-height:40px;padding:0 11px;border-radius:18px;display:grid;place-items:center}
+.seg button[aria-pressed=true]{background:var(--su);box-shadow:var(--rilievo),0 2px 8px rgba(0,0,0,.12);font-weight:600}
+.filo{width:1px;height:24px;background:var(--riga);margin:0 3px}.s-primavera{color:light-dark(#b8447e,#f29cc4)}.s-estate{color:light-dark(#a06a00,#f3c355)}.s-autunno{color:light-dark(#b04e16,#f09a5a)}.s-inverno{color:light-dark(#2f6d9e,#9ccdf0)}
+#menust{position:fixed;z-index:5;border-radius:20px;padding:6px;display:grid;min-width:176px}#menust button{display:flex;align-items:center;gap:11px;min-height:46px;padding:0 14px 0 11px;border-radius:14px;font-weight:500}#menust span{color:var(--ink)}#menust .s-storni{border-top:1px solid var(--filo,rgba(120,120,120,.22));border-radius:0 0 14px 14px;margin-top:4px;opacity:.6}#menust .s-storni[aria-checked=true]{background:none;font-weight:500;opacity:1}#menust button[hidden]{display:none}#menust button[aria-checked=true]{background:var(--fondo);font-weight:600}
+#dritta{position:fixed;padding:11px 18px;border-radius:22px;font-size:15px;font-weight:500;transition:opacity .4s,transform .4s;pointer-events:none;transform:translateX(-50%);text-align:center;max-width:min(420px,80vw)}#dritta.via{opacity:0;transform:translate(-50%,10px)}
+</style>
+<header id="testa">
+  <div class="barra vetro"><button id="nome" aria-haspopup="dialog"><span>La mia voliera</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  <div class="barra vetro"><div class="seg" id="modo" aria-label="Progetta o gioca"></div></div>
+  <div class="barra vetro"><div class="seg" id="quando"></div></div>
+  <div class="barra vetro"><button class="tondo" id="indietro" aria-label="Annulla" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="tondo" id="avanti" aria-label="Ripeti" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><claude-share hidden><button class="tondo" aria-label="Condividi"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></button></claude-share></div>
+</header>
+<div id="dritta" class="vetro via" role="status"></div>
+<nav id="piede" aria-label="Vista e luce">
+  <div class="barra vetro"><div class="seg" id="viste"></div></div>
+  <div class="barra vetro"><div class="seg" id="luci"></div><i class="filo"></i><button class="tondo" id="stag" aria-haspopup="menu" aria-expanded="false"></button></div>
+  <div class="barra vetro"><button class="tondo" id="misure" aria-label="Mostra le misure"><svg class="i" viewBox="0 0 24 24"><path d="M3 16.5 16.5 3 21 7.5 7.500 21z"/><path d="m7 12.500 2 2m1.500-5.500 2 2M14 5.500l2 2"/></svg></button><button class="tondo" id="foto" aria-label="Salva una foto" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg></button><button class="tondo" id="schermo" aria-label="Nascondi i comandi" aria-pressed="false"><svg class="i apri" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><svg class="i chiudi" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h3m5 0h8"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="9.500" cy="17" r="2.500"/></svg></button></div>
+</nav>
+<div id="menust" class="vetro" role="menu" aria-label="Stagione" hidden></div>
+
+<style>
+#pann{position:fixed;right:16px;top:16px;bottom:16px;width:348px;border-radius:26px;display:flex;flex-direction:column;overflow:hidden}
+#manico{display:none}#capo,#manico,.gcapo{touch-action:none}#capo h2{flex:1}#abbassa{width:40px;height:40px;margin-right:-8px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--sub)}#abbassa svg{width:22px;height:22px;stroke-width:2;transform:rotate(-90deg)}
+#pann.tira,#gfoglio.tira{transition:none!important}#pann.giu{transform:translateX(calc(100% + 24px));pointer-events:none}
+#riapri{position:fixed;right:16px;bottom:16px;height:42px;padding:0 16px 0 12px;border-radius:21px;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;touch-action:none;animation:compare .3s}#riapri svg{width:19px;height:19px;stroke-width:2.1}@keyframes compare{from{opacity:0}}.intero #riapri,.gioca #riapri{display:none}
+#capo{display:flex;align-items:center;gap:4px;padding:14px 18px 8px;min-height:60px;flex:none}#capo h2{margin:0;font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.015em}#torna{width:44px;height:40px;margin:0 2px 0 -12px;display:grid;place-items:center;border-radius:14px;color:var(--acc)}#torna svg{width:24px;height:24px;stroke-width:2.2}
+.mosaico{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mosaico button{display:flex;align-items:center;gap:10px;min-height:70px;padding:9px 11px;border-radius:18px;background:var(--fondo);box-shadow:var(--rilievo);text-align:start}.mosaico .largo{grid-column:1/-1;min-height:62px}.mosaico svg{width:24px;height:24px;color:var(--acc);flex:none}.mosaico b{display:block;font-size:15.5px;line-height:1.2;font-weight:600}.mosaico small{display:block;font-size:13.5px;line-height:1.25;color:var(--sub);margin-top:2px}
+.altro{border-top:.5px solid var(--riga)}.altro+.altro{margin:0}.voce{display:flex;align-items:center;gap:8px;width:100%;min-height:54px;text-align:start}.voce span{flex:1;font-weight:600;font-size:16.5px}.voce small{font-size:14.5px;color:var(--sub)}.voce svg{width:17px;height:17px;opacity:.5;transition:transform .2s}.voce[aria-expanded=true] svg{transform:rotate(90deg)}.altro>div{padding-bottom:8px}.altro+section:not(.altro){border-top:.5px solid var(--riga)}
+.chip.fila{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:2px 18px;scrollbar-width:none;align-items:center}.chip.fila::-webkit-scrollbar{display:none}.chip.fila>*{flex:none}.chip.fila span{font-size:13.5px;color:var(--sub);padding:0 1px 0 5px}.chip .piu{width:44px;padding:0;font-size:23px;line-height:1;color:var(--acc);font-weight:500}
+.riga.pari{display:flex;align-items:center;gap:12px;padding:8px 0}.riga.pari .cima{flex:none}.riga.pari .seg{margin:0;flex:1}.riga.cur{padding:9px 0 5px}.riga.cur .cima{min-height:24px}.riga.cur input{height:38px;margin-bottom:-4px}.griglia.a2{grid-template-columns:1fr 1fr}.due.tre{grid-template-columns:1.15fr 1.15fr .8fr}.due.tre button{font-size:14.5px;padding:0 4px}.nota+.due{margin-top:10px}
+.griglia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.griglia button{min-height:42px;border-radius:12px;background:var(--fondo);font-size:14px;font-weight:500;padding:0 4px}.griglia button[aria-pressed=true]{background:var(--tinta);color:var(--sopra);box-shadow:var(--rilievo);text-shadow:0 1px 2px rgba(60,20,0,.35);font-weight:600}.gr{font-size:14px;color:var(--sub);margin:12px 0 7px}.gr:first-child{margin-top:0}
+#corpo{overflow-y:auto;overscroll-behavior:contain;padding:6px 18px 22px;flex:1;-webkit-overflow-scrolling:touch}
+#corpo h2{font-size:20px;line-height:1.2;font-weight:700;margin:18px 0 4px;letter-spacing:-.01em}#corpo section:first-child h2{margin-top:10px}
+.riga{padding:11px 0;border-bottom:.5px solid var(--riga)}section>.riga:last-child{border:0}
+.cima{display:flex;align-items:center;gap:10px;min-height:30px}.cima>label,.cima>span:first-child{flex:1}
+.val{font-weight:600;font-variant-numeric:tabular-nums}
+.passi{display:flex;gap:2px;background:var(--fondo);border-radius:12px}.passi button{width:44px;height:36px;font-size:22px;line-height:1;display:grid;place-items:center;font-weight:400}.passi button:disabled{opacity:.3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0 0 -8px;background:none;display:block;touch-action:pan-y;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--p),var(--fondo) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 3px 9px rgba(0,0,0,.28)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fondo)}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 9px rgba(0,0,0,.28)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--fondo);position:relative;flex:none;transition:background .2s;margin:6px 0}.sw::after{content:"";position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.riga .seg{margin-top:8px}.riga .seg button{flex:1 1 0;padding:0 3px;font-size:14.5px}
+.pianta{display:grid;grid-template:52px 128px 52px/72px 1fr 72px;gap:5px;margin:10px 0 8px}
+.pianta span{display:flex;gap:4px}.pianta [data-pl=front]{grid-area:3/1/4/4}.pianta [data-pl=back]{grid-area:1/1/2/4;flex-direction:row-reverse}.pianta [data-pl=left]{grid-area:2/1;flex-direction:column}.pianta [data-pl=right]{grid-area:2/3;flex-direction:column-reverse}
+.pianta button{flex:1;border-radius:12px;background:var(--fondo);font-size:14px;font-weight:500;color:var(--sub)}.pianta .m1{background:var(--tinta);color:var(--sopra);box-shadow:var(--rilievo);text-shadow:0 1px 2px rgba(60,20,0,.35);font-weight:600}.pianta .m2{background:light-dark(#5c6a3c,#b3c58a);color:light-dark(#fff,#1a2008);font-weight:600}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:8px}.due button{min-height:44px;border-radius:13px;background:var(--fondo);font-size:15px;font-weight:500}
+.pianta div{grid-area:2/2;display:grid;place-content:center;text-align:center;font-size:14px;color:var(--sub);border:1.5px dashed var(--riga);border-radius:12px;padding:6px}
+.nota{font-size:14px;color:var(--sub);margin:8px 0 0}.nota.su{margin:0}.nota a{color:inherit}.nota+.chip,.nota+.seg{margin-top:10px}
+.chip{display:flex;flex-wrap:wrap;gap:7px}.chip button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--fondo);box-shadow:var(--rilievo);font-size:15px;font-weight:500}.chip button[aria-pressed=true]{background:var(--tinta);color:var(--sopra);box-shadow:var(--rilievo);text-shadow:0 1px 2px rgba(60,20,0,.35);font-weight:600}.chip [data-zadd]{font-size:22px;line-height:1;padding:0 16px}.due .rosso{color:var(--acc);font-weight:600}
+.sposta::before{width:38px;height:38px;grid-area:1/1}.sposta svg{grid-area:1/1;z-index:1;width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sposta.altra::before{background:#5b5652}.sposta.mini::before{width:24px;height:24px}.sposta.mini svg{display:none}.quota.pic{font-size:13.5px;padding:2px 8px}
+.testo{color:var(--acc);font-size:14.5px;font-weight:500;min-height:36px;margin-top:4px}.due.uno{grid-template-columns:1fr}
+.grandi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin:14px 0 6px}.grandi b{display:block;font-size:30px;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.grandi span{font-size:14px;color:var(--sub)}
+.mat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;padding:11px 0;border-bottom:.5px solid var(--riga)}.mat b{font-weight:600;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}.mat small{grid-column:1/-1;font-size:14px;color:var(--sub)}
+.pieno{display:block;width:100%;min-height:48px;border-radius:15px;background:var(--tinta);color:var(--sopra);box-shadow:var(--rilievo);text-shadow:0 1px 2px rgba(60,20,0,.35);font-weight:600;margin-top:16px}.vuoto{background:var(--fondo);color:var(--ink)}
+#pann{transition:transform .34s cubic-bezier(.3,.8,.3,1)}
+#schermo .chiudi,.intero #schermo .apri{display:none}.intero #schermo .chiudi{display:block}.intero #schermo{background:none;color:inherit}
+/* a tutto schermo restano solo Oggi/Finito, viste e meteo */
+.intero #pann{transform:translateX(calc(100% + 24px));pointer-events:none}.intero #testa>.barra:not(:has(#quando)),.intero #misure,.intero #foto{display:none}
+@media (max-width:760px),(orientation:portrait){
+ .intero #pann,#pann.giu{transform:translateY(calc(100% + 24px))}#abbassa svg{transform:none}#riapri{right:auto;left:50%;translate:-50% 0;bottom:12px}.intero #piede{bottom:16px!important}
+ #pann{left:0;right:0;top:auto;bottom:0;width:auto;height:43%;border-radius:26px 26px 0 0;transition:height .3s cubic-bezier(.3,.8,.3,1),transform .34s cubic-bezier(.3,.8,.3,1)}
+ #manico{display:block;height:24px;flex:none;width:100%}#manico::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--sub);opacity:.45;margin:9px auto}
+ #capo{padding-top:2px;min-height:46px}#piede{bottom:calc(43% + 12px);transition:bottom .3s cubic-bezier(.3,.8,.3,1)}#piede.giu{bottom:66px}
+}
+@media (orientation:portrait) and (min-width:761px){.mosaico{grid-template-columns:repeat(3,minmax(0,1fr))}.mosaico .largo{grid-column:auto;min-height:70px}.col{columns:2;column-gap:34px}#corpo section{break-inside:avoid;padding-bottom:12px}#corpo h2,#corpo section:first-child h2{margin-top:10px}}
+@media (max-width:520px){#testa{left:10px;top:10px;gap:6px}#piede{left:10px;right:10px;gap:6px}.barra .seg button{padding:0 11px;font-size:14.5px}#nome{max-width:170px}#corpo{padding-inline:16px}}
+</style>
+<aside id="pann" class="vetro" aria-label="Comandi">
+  <button id="manico" aria-label="Apri o chiudi i comandi"></button>
+  <div id="capo"><button id="torna" aria-label="Torna a tutti i comandi" hidden><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="dove-sei"></h2><button id="abbassa" aria-label="Nascondi la tendina"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  <div id="corpo"></div>
+</aside>
+<button id="riapri" class="vetro" aria-label="Mostra i comandi" hidden><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg><span>Comandi</span></button>
+
+<style>
+dialog{overflow:auto;border:0;border-radius:26px;padding:22px;width:min(430px,calc(100vw - 32px));max-height:80vh;background:var(--lente2);-webkit-backdrop-filter:blur(26px) saturate(190%) brightness(1.14);backdrop-filter:blur(26px) saturate(190%) brightness(1.14);color:var(--ink);box-shadow:var(--om),var(--rilievo),0 30px 80px rgba(0,0,0,.30);border:1px solid light-dark(rgba(255,255,255,.75),rgba(255,255,255,.25))}dialog::backdrop{background:rgba(16,18,22,.16)}
+dialog h2{margin:0 0 14px;font-size:24px;letter-spacing:-.02em;line-height:1.1}
+dialog input{width:100%;height:48px;border-radius:14px;border:0;background:var(--fondo);padding:0 14px;font-size:17px;-webkit-user-select:text;user-select:text}
+#passa{margin-top:14px}#incollato{width:100%;margin-top:12px;border:0;border-radius:14px;background:var(--fondo);color:inherit;padding:11px 14px;font:16px/1.3 ui-monospace,Menlo,monospace;resize:none;-webkit-user-select:text;user-select:text}#riquadro .pieno{margin-top:8px}
+#coppia{display:grid;grid-template-columns:1fr 1fr;gap:10px}#coppia .pieno{margin-top:12px}
+#elenco{margin:16px 0 0;overflow:auto;max-height:38vh}#elenco p{color:var(--sub);margin:6px 0;font-size:15px}
+.pr{display:flex;align-items:center;border-top:.5px solid var(--riga)}.pr>button:first-child{flex:1;text-align:start;padding:11px 0;min-height:56px}.pr b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr small{font-size:14px;color:var(--sub)}.pr>button:last-child{min-height:44px;padding:0 10px;color:var(--acc);font-size:15px}
+</style>
+<dialog id="prog" aria-labelledby="tprog"><h2 id="tprog">Progetti</h2><input id="nomeprog" aria-label="Nome del progetto" maxlength="40" autocomplete="off"><div id="coppia"><button class="pieno" id="salva">Salva</button><button class="pieno vuoto" id="copia">Salva come nuovo</button></div><p class="nota" id="dove"></p><div id="elenco"></div><div class="due" id="passa"><button id="codice">Copia codice</button><button id="incolla">Incolla codice</button></div><p class="nota">Il codice porta questo progetto su un altro telefono o iPad.</p><div id="riquadro" hidden><textarea id="incollato" rows="3" aria-label="Codice del progetto" placeholder="Incolla qui il codice" autocomplete="off" spellcheck="false"></textarea><button class="pieno" id="apricod">Apri questo progetto</button></div><button class="pieno vuoto" id="chiudi">Fine</button></dialog>
+<style>
+/* gioco */
+.gioca #pann,.gioca #piede,.gioca #quote,.gioca #dritta,.gioca #testa>.barra:not(:has(#modo)){display:none!important}
+#gioco{position:fixed;inset:0;pointer-events:none}#gioco>*{pointer-events:auto}#gvoli,#gnero{position:fixed;inset:0;pointer-events:none!important;overflow:hidden}
+#gnero{background:#07080d;opacity:0;transition:opacity .55s;z-index:6}#gnero.su{opacity:1}
+.gvola{position:absolute;left:0;top:0;font-weight:700;font-size:19px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 14px rgba(0,0,0,.4);white-space:nowrap}
+#gsu{position:fixed;right:16px;top:16px;display:flex;gap:10px;align-items:center}#gora,#gsoldi{display:flex;align-items:center;gap:9px;padding:0 12px 0 9px;height:40px;text-align:start;border-radius:18px}#gsoldi{display:grid;align-content:center;gap:0;padding:0 14px 0 4px;border-left:.5px solid var(--riga);margin-left:2px;padding-left:12px}#gora b,#gsoldi b{display:block;font-size:16px;line-height:1.1;font-variant-numeric:tabular-nums}#gora small,#gsoldi small{display:block;font-size:12.5px;line-height:1.2;color:var(--sub);white-space:nowrap}
+#gob{position:fixed;left:50%;width:max-content;top:16px;transform:translateX(-50%);display:flex;gap:9px;min-height:48px;align-items:center;padding:9px 16px 9px 12px;border-radius:24px;font-size:15px;font-weight:500;max-width:min(440px,calc(100vw - 24px));text-align:start}#gob .i{flex:none}#gob em{font-style:normal;color:var(--sub);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#gatt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;padding:5px;border-radius:26px;gap:2px}#gatt button{width:84px;min-height:58px;border-radius:21px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12.5px;font-weight:500}#gatt span{max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gatt button[aria-pressed=true]{background:var(--tinta);color:var(--sopra);box-shadow:var(--rilievo);text-shadow:0 1px 2px rgba(60,20,0,.35)}
+#gleva{position:fixed;left:26px;bottom:26px;width:118px;height:118px;border-radius:50%;touch-action:none;display:grid;place-items:center;background:var(--lente);-webkit-backdrop-filter:blur(5px) saturate(170%);backdrop-filter:blur(5px) saturate(170%);border:1px solid rgba(255,255,255,.45);box-shadow:var(--om),var(--rilievo)}#gleva i{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 28%,rgba(255,255,255,.92),rgba(255,255,255,.46) 55%,rgba(255,255,255,.62));border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(0,0,0,.24)}
+#gdetto{position:fixed;width:max-content;left:50%;bottom:104px;transform:translateX(-50%);padding:11px 18px;border-radius:22px;font-size:15.5px;font-weight:500;text-align:center;max-width:min(430px,86vw);pointer-events:none!important;transition:opacity .35s}#gdetto.via{opacity:0}
+#gpiazza{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);display:flex;gap:6px;padding:5px;border-radius:24px}#gpiazza button{min-height:46px;padding:0 18px;border-radius:19px;font-weight:600;font-size:15.5px;white-space:nowrap}#gpiazza [data-p=ok]{background:var(--tinta);color:var(--sopra);box-shadow:var(--rilievo);text-shadow:0 1px 2px rgba(60,20,0,.35)}#gpiazza:not([hidden])~#gdetto{bottom:166px}
+#gfoglio{position:fixed;right:16px;top:76px;width:348px;max-height:calc(100% - 176px);border-radius:26px;display:flex;flex-direction:column;overflow:hidden}.gcapo{display:flex;align-items:center;justify-content:space-between;padding:12px 10px 6px 18px}.gcapo h2{margin:0;font-size:21px;letter-spacing:-.015em}.gcorpo{overflow-y:auto;padding:2px 18px 18px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.gcorpo h3{font-size:14px;font-weight:500;color:var(--sub);margin:14px 0 4px}
+.glista button{display:grid;grid-template-columns:1fr auto;width:100%;text-align:start;gap:0 12px;padding:9px 0;min-height:52px;align-content:center;border-bottom:.5px solid var(--riga)}.glista button:last-child{border:0}.glista b{font-weight:600}.glista small{grid-column:1;color:var(--sub);font-size:13.5px}.glista em{grid-area:1/2/3/3;align-self:center;font-style:normal;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums;text-align:end}.glista .spento{opacity:.45}.glista [aria-pressed=true] b{color:var(--acc)}
+.gbar{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:10px;min-height:28px;font-size:15px}.gbar i{height:9px;border-radius:5px;background:var(--fondo);overflow:hidden}.gbar b{display:block;height:100%;border-radius:5px}.gazioni{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:8px;margin-top:12px}.gazioni button{min-height:50px;border-radius:17px;background:var(--fondo);box-shadow:var(--rilievo);font-weight:600;font-size:15px;padding:5px 8px}.gazioni small{display:block;font-weight:400;font-size:12.5px;color:var(--sub)}.gazioni .rosso{color:var(--acc)}.gazioni button:disabled{opacity:.42}
+#gpoll{position:fixed;right:16px;bottom:16px;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 12px;border-radius:24px;min-height:58px;text-align:start}#gpoll b{display:block;font-size:15.5px;font-weight:600;line-height:1.2}#gpoll small{display:block;font-size:13px;color:var(--sub);line-height:1.25}#gpoll[hidden],#gopz[hidden]{display:none}
+#gopz{position:fixed;left:50%;bottom:98px;transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:22px;max-width:calc(100vw - 20px)}#gopz .seg{margin:0;width:auto;flex:none}#gopz .seg button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;min-height:44px;font-size:14.5px;font-weight:500;white-space:nowrap;width:auto}#gopz .seg .i{width:20px;height:20px}#gopz:not([hidden])~#gdetto{bottom:172px}
+.gtempo{display:flex;align-items:center;gap:14px;margin:2px 0 10px}.gtempo b{font-size:44px;line-height:1;font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.gtempo span{font-size:15.5px;font-weight:600;line-height:1.25}.gtempo small{display:block;font-weight:400;font-size:13.5px;color:var(--sub)}
+.gsegui{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:6px 14px;min-height:58px;border-radius:18px;background:var(--fondo);box-shadow:var(--rilievo)}.gsegui>span{flex:1}.gsegui b{display:block;font-weight:600;font-size:15.5px}.gsegui small{font-size:13.5px;color:var(--sub)}.gsegui[aria-checked=true] .sw{background:var(--tinta)}.gsegui[aria-checked=true] .sw::after{transform:translateX(20px)}
+.gvel{border-radius:16px}.gvel button{min-height:42px;border-radius:13px;padding:0 4px}.gazioni.quattro{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.quattro button{font-size:13.5px;min-height:44px;padding:0 2px}
+.gfac button{grid-template-columns:auto 1fr;gap:0 11px}.gfac .i{grid-row:1/3;align-self:center;color:var(--acc);width:25px;height:25px}.gfac small{grid-column:2}.gfac .ok b{opacity:.62;font-weight:500}.gfac small:empty{display:none}.gfac button:has(small:empty) .i{grid-row:1}.gfac button:has(small:empty) b{align-self:center}
+.gnome{display:flex;align-items:center;gap:7px;min-height:40px;margin:-6px 0 4px;color:var(--sub);font-size:14.5px}.gnome .i{width:18px;height:18px}#gnin{width:100%;height:50px;border-radius:14px;border:.5px solid var(--riga);background:var(--fondo);font:inherit;font-size:17px;padding:0 14px;color:inherit;margin-top:4px}.gcorpo .chip{margin:4px 0 2px}.gcorpo .chip [aria-pressed=true]{background:var(--tinta);color:var(--sopra);box-shadow:var(--rilievo);text-shadow:0 1px 2px rgba(60,20,0,.35)}
+#gcorri{position:fixed;left:158px;bottom:26px;width:66px;height:66px;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:0;font-size:11.5px;font-weight:600}#gcorri .i{width:26px;height:26px}#gcorri[aria-pressed=true]{color:var(--acc)}.vgl #gcorri.vetro[aria-pressed=true]{background:radial-gradient(circle at 50% 30%,rgba(244,138,72,.86),rgba(222,96,38,.80))!important;color:#fff}
+#gvai{position:fixed;right:26px;bottom:26px;display:flex;align-items:center;gap:10px}#gvai[hidden],#gvai [hidden]{display:none}#gvai button{width:60px;height:60px;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:0;font-size:11.5px;font-weight:600}#gvai button .i{width:25px;height:25px}#gvai #gdritto{width:78px;height:78px;font-size:13px}#gvai #gdritto .i{width:31px;height:31px}#gvai button:disabled{opacity:.45}#gdritto[aria-pressed=true],#gvai .ora{color:var(--acc)}.vgl #gdritto.vetro[aria-pressed=true]{background:radial-gradient(circle at 50% 30%,rgba(244,138,72,.86),rgba(222,96,38,.80))!important;color:#fff}
+#gvolante,.pedale,#gcambio{display:none}#gioco{--vol:rgba(38,34,30,.78);--vol2:rgba(255,255,255,.34)}
+#gvolante{position:fixed;left:26px;bottom:26px;width:172px;height:172px;border-radius:50%;touch-action:none;place-items:center}#gvruota{width:100%;height:100%;display:block;will-change:transform;filter:drop-shadow(0 3px 5px rgba(0,0,0,.28))}
+.pedale{position:fixed;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:22px;place-content:center;justify-items:center;gap:3px;font-size:14px;font-weight:600;transition:transform .12s}.pedale .i{width:34px;height:34px}.pedale.giu{transform:perspective(320px) rotateX(16deg) scale(.96)}.vgl .pedale.vetro.giu{background:radial-gradient(circle at 50% 20%,rgba(244,138,72,.80),rgba(222,96,38,.74))!important;color:#fff}
+#gvia{right:26px;bottom:26px;width:96px;height:134px}#gfreno{right:134px;bottom:26px;width:82px;height:98px}
+#gcambio{position:fixed;right:26px;bottom:172px;width:190px;height:54px;border-radius:20px;align-items:center;justify-content:space-between;padding:4px}#gcambio button{width:52px;height:46px;border-radius:16px;font-size:25px;font-weight:500;line-height:1}#gcambio button:disabled{opacity:.35}#gcambio span{display:grid;justify-items:center;line-height:1.1}#gcambio b{font-size:19px;font-weight:700}#gcambio small{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:54px;text-align:center}
+.trattore #gleva,.trattore #gcorri{display:none!important}.trattore #gvolante,.trattore .pedale{display:grid}.trattore #gcambio{display:flex}
+.trattore #gvai{right:232px;bottom:26px;display:grid;grid-template-columns:auto auto;justify-items:center;gap:8px}.trattore #gvai #gdritto{grid-row:2;grid-column:1/3}.trattore #gvai #gsin{grid-row:1;grid-column:1}.trattore #gvai #gdes{grid-row:1;grid-column:2}
+.trattore.guida #gopz{left:214px;transform:none}.trattore.guida #gdetto{bottom:240px!important}
+#gsolo{position:fixed;left:50%;top:76px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:7px 18px 7px 13px;min-height:50px;border-radius:22px;text-align:start}#gsolo[hidden]{display:none}#gsolo .i{width:27px;height:27px;color:var(--acc)}#gsolo b{display:block;font-size:15px;font-weight:600;line-height:1.2}#gsolo small{display:block;font-size:12.5px;color:var(--sub);line-height:1.2}
+.guida #gatt{display:none}.guida #gopz{bottom:22px;left:50%;right:auto;transform:translateX(-50%)}.guida #gopz .seg button{min-height:50px;font-size:15.5px;font-weight:600}.guida #gdetto{bottom:108px!important}
+.gcat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.gcat button{display:grid;justify-items:center;align-content:start;gap:1px;padding:8px 3px 9px;border-radius:18px;background:var(--fondo);box-shadow:var(--rilievo);text-align:center;min-height:128px}.gcat b{font-size:13.5px;font-weight:600;line-height:1.2}.gcat small{font-size:11.5px;color:var(--sub);line-height:1.2}.gcat small:empty{display:none}.gcat em{font-style:normal;font-size:13px;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}.gcat .spento{opacity:.62}.gcat [aria-pressed=true]{outline:2px solid var(--acc);outline-offset:-2px}
+.fig{display:block;width:76px;height:76px;background-image:url(catalogo.webp);background-size:1216px auto;background-repeat:no-repeat}.fig.vuota{background:none}.ganim{display:flex;align-items:center;gap:14px}.ganim .fig{flex:none;border-radius:18px;background-color:var(--fondo)}.gtag{position:sticky;top:-2px;z-index:1;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;margin:0 -18px!important;padding:2px 18px 6px;scrollbar-width:none}.gtag::-webkit-scrollbar{display:none}.gtag button{flex:none}.gtag:has([data-x=mer]){flex-wrap:wrap!important;overflow:visible}
+.gmap{display:block;width:100%;height:auto;border-radius:18px;background:var(--fondo)}.gmap{width:min(100%,calc(44vh*1.2277));margin:0 auto}@media (max-height:520px){.gmap{width:min(100%,calc(64vh*1.2277))}}.gmap.tocca{touch-action:none;cursor:pointer}.gazioni.due{grid-template-columns:1fr 1fr;margin-top:8px}.gazioni.due button{min-height:44px}.gazioni [aria-pressed=true]{background:var(--tinta);color:var(--sopra);text-shadow:0 1px 2px rgba(60,20,0,.35)}.conto_{font-size:15px!important;color:inherit!important;margin:9px 0 2px!important}.conto_ b{font-weight:700}.incolla{position:sticky;bottom:-6px;padding-top:8px;z-index:2}.incolla .pieno{margin:0;background:linear-gradient(#cf6c3e,#ab4a20);box-shadow:0 6px 22px rgba(0,0,0,.28)}.incolla .pieno:disabled{opacity:1;background:#8d8478;color:rgba(255,255,255,.82);text-shadow:none}.legenda2{display:flex;flex-wrap:wrap;gap:4px 13px}.legenda2 span{display:flex;align-items:center;gap:5px}.legenda2 u{display:block;width:12px;height:12px;border-radius:4px}.gstato>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--riga,rgba(127,120,110,.22))}.gstato>div:first-child{border-top:0}.gstato b{font-weight:600}.gstato em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--sub)}.gstato small{grid-column:1/3;font-size:13.5px;color:var(--sub);line-height:1.3}.barra_{grid-column:1/3;display:block;height:7px;border-radius:4px;background:rgba(127,120,110,.22);overflow:hidden;margin:3px 0}.barra_ u{display:block;height:100%;border-radius:4px}
+.grich{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding:12px 14px;margin-bottom:10px;border-radius:18px;background:var(--fondo);box-shadow:var(--rilievo)}.grich small{grid-column:1/3;font-size:12.5px;color:var(--acc);font-weight:600}.grich b{font-size:16.5px;font-weight:600}.grich span{grid-column:1;font-size:13.5px;color:var(--sub);line-height:1.3}.grich button{grid-column:2;grid-row:2/4;min-height:44px;padding:0 16px;border-radius:15px;background:var(--tinta);color:var(--sopra);font-weight:600}.grich button:disabled{background:rgba(127,120,110,.20);color:var(--sub)}
+.anno{grid-column:1/3;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:7px}.anno i{display:grid;grid-template-columns:1fr 1fr;font-style:normal;row-gap:3px;padding:3px 2px 2px;border-radius:7px}.anno i.ora{background:var(--fondo)}.anno u,.legenda u{display:block;height:7px;background:rgba(127,120,110,.20);text-decoration:none}.anno u:first-child{border-radius:4px 0 0 4px}.anno u:nth-child(2){border-radius:0 4px 4px 0}.anno .se,.legenda .se{background:#9a6a3c}.anno .cr,.legenda .cr{background:#6f9d4a}.anno .ra,.legenda .ra{background:#dfa93a}.anno s{grid-column:1/3;text-decoration:none;font-size:11px;color:var(--sub);text-align:center}.anno i.ora s{color:var(--acc);font-weight:600}.legenda{display:flex;align-items:center;gap:5px}.legenda u{width:16px;border-radius:4px;margin-left:8px}.legenda u:first-child{margin-left:0}.adesso{display:inline-block!important;margin-left:8px;padding:1px 8px;border-radius:9px;background:var(--fondo);color:var(--acc)!important;font-size:12px!important;font-weight:600}
+.gcorpo h3.primo{margin-top:2px}.gmez button{min-height:0}.gmez em{margin-top:2px}.gattr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.gattr button{display:grid;justify-items:center;align-content:start;gap:2px;padding:11px 5px 9px;border-radius:18px;background:var(--fondo);box-shadow:var(--rilievo);text-align:center}.gattr .i{width:27px;height:27px}.gattr b{font-size:14px;font-weight:600}.gattr small{font-size:11.5px;line-height:1.22;color:var(--sub)}.gattr [aria-pressed=true]{background:var(--tinta);color:var(--sopra)}.gattr [aria-pressed=true] small{color:inherit}.gazioni .pieno_{background:var(--tinta);color:var(--sopra);text-shadow:0 1px 2px rgba(60,20,0,.35)}
+@media (max-width:1080px){#gob{top:76px}#gsolo{top:134px}}
+@media (max-width:900px){.gcapo::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--sub);opacity:.4}.gcapo{padding-top:17px}#gob{top:124px;left:16px;transform:none}#gpoll{right:14px;bottom:106px;padding:7px 14px 7px 10px}#gopz{bottom:174px;right:14px;left:auto;transform:none;border-radius:20px}#gopz:not([hidden])~#gdetto{bottom:238px}#gsu{top:68px;right:auto;left:16px}#gleva{bottom:104px;left:18px;width:104px;height:104px}#gleva i{width:46px;height:46px}#gcorri{left:132px;bottom:104px;width:60px;height:60px}.guida #gleva{bottom:92px}.guida #gcorri{bottom:92px}#gvai{right:14px;bottom:94px;gap:8px}#gsolo{top:180px;left:16px;transform:none}#gvolante{left:14px;bottom:88px;width:146px;height:146px}#gvia{right:14px;bottom:88px;width:80px;height:114px}#gfreno{right:102px;bottom:88px;width:70px;height:80px}#gcambio{right:14px;bottom:212px;width:158px;height:48px}#gcambio button{width:44px;height:40px}.trattore #gvai{right:186px;bottom:88px}.trattore.guida #gopz{left:50%;transform:translateX(-50%)}.trattore.guida #gdetto{bottom:272px!important}.guida #gdetto{bottom:212px!important}.guida #gopz{bottom:14px}#gatt button{width:min(96px,calc((100vw - 34px)/5))}#gfoglio{left:10px;right:10px;width:auto;top:auto;bottom:96px;max-height:58%}#gdetto{bottom:224px}#gpiazza{left:auto;right:14px;transform:none;bottom:104px;flex-direction:column}#gpiazza:not([hidden])~#gdetto{bottom:270px}}
+@media (max-width:900px){#gioco:has(#gfoglio:not([hidden])) #gdetto{bottom:auto;top:176px}}
+@media (max-width:900px) and (max-height:520px){#gfoglio{left:auto;width:min(370px,calc(100vw - 20px));top:10px;bottom:10px;max-height:none}#gob{top:16px;left:50%;transform:translateX(-50%)}#gioco:has(#gfoglio:not([hidden])) #gdetto{top:70px}}
+@media (max-width:520px){#gsolo{top:174px;left:10px;min-height:46px;padding:6px 14px 6px 10px}#gvai{right:10px;gap:5px}#gvolante{left:10px;width:138px;height:138px}#gvia{right:10px;width:74px}#gfreno{right:92px;width:64px;height:68px}#gcambio{right:10px;width:146px}.trattore #gvai{right:auto;left:153px;gap:5px 4px}.trattore #gvai button:not(#gdritto){width:42px;height:42px;font-size:10px}.trattore #gvai button:not(#gdritto) .i{width:18px;height:18px}#gvai button{width:47px;height:47px;font-size:10.5px}#gvai button .i{width:20px;height:20px}#gvai #gdritto{width:66px;height:66px;font-size:12px}#gvai #gdritto .i{width:27px;height:27px}#gsu{left:10px;top:64px;gap:8px}#gob{left:10px;top:120px;font-size:14.5px;min-height:44px;padding:7px 14px 7px 10px}#gatt{bottom:10px;padding:4px;gap:0}#gatt button{font-size:12px;min-height:54px;width:calc((100vw - 32px)/5)}.guida #gopz{overflow-x:auto;scrollbar-width:none}.guida #gopz .seg button{padding:0 9px;font-size:14.5px}#gora small,#gsoldi small{font-size:11.5px}#gora{padding-right:8px}#gsu .tondo{width:38px}#gopz{right:10px;padding:4px;gap:4px;max-width:calc(100vw - 20px)}#gopz .seg button{padding:0 10px;font-size:14px;min-height:42px}#gopz .seg button:has(.i) span{display:none}#gpoll{right:10px;bottom:96px}#gpoll b{font-size:14.5px}#gatt span{max-width:none;overflow:visible}#gopz{bottom:166px}#gfoglio{bottom:84px}}
+/* telefono: una riga sottile in alto, in basso solo quello che serve adesso */
+#ggiu,#gpiu{display:none}
+.tel.gioca #testa{display:none}
+.tel #gsu{left:10px;right:10px;top:max(8px,env(safe-area-inset-top));justify-content:space-between;gap:8px;pointer-events:none}.tel #gsu>*{pointer-events:auto}
+.tel #gsu .barra{padding:0;border-radius:18px;min-height:0}.tel #gora,.tel #gsoldi{height:36px;padding:0 4px 0 9px;gap:6px;display:flex}.tel #gsoldi{padding:0 12px 0 8px;margin:0;border:0}.tel #gora .i{width:19px;height:19px}.tel #gora b,.tel #gsoldi b{font-size:14.5px;font-weight:600}.tel :is(#gora,#gsoldi) small,.tel :is(#gocchi,#gsuono){display:none}
+.tel #gsu .tondo{width:42px;height:36px;border-radius:18px}.tel #gsu .tondo .i{width:21px;height:21px}
+.tel #gob{left:182px;top:max(8px,env(safe-area-inset-top));transform:none;min-height:36px;height:36px;padding:0 11px 0 8px;gap:5px;font-size:13.5px;border-radius:18px}.tel #gob span{display:none}.tel #gob .i{width:19px;height:19px}.tel #gob:not(:has(em)){padding:0 9px}
+.tel #gsolo{left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 44px);transform:none;min-height:34px;height:34px;padding:0 12px 0 8px;gap:6px;border-radius:17px}.tel #gsolo b{display:none}.tel #gsolo small{font-size:13px;color:inherit;font-weight:500}.tel #gsolo .i{width:20px;height:20px}
+.tel #gdetto,.tel.guida #gdetto,.tel.trattore.guida #gdetto{bottom:auto!important;top:calc(max(8px,env(safe-area-inset-top)) + 46px)!important;font-size:14px;line-height:1.3;padding:7px 14px;border-radius:17px;max-width:min(330px,82vw)}.tel #gioco:has(#gsolo:not([hidden])) #gdetto{top:calc(max(8px,env(safe-area-inset-top)) + 86px)!important}
+.tel #gleva{left:14px;bottom:max(16px,env(safe-area-inset-bottom));width:92px;height:92px}.tel #gleva i{width:40px;height:40px}.tel #gcorri{left:114px;bottom:max(16px,env(safe-area-inset-bottom));width:46px;height:46px}.tel #gcorri span{display:none}.tel #gcorri .i{width:23px;height:23px}
+.tel #gatt{left:auto;right:12px;bottom:max(16px,env(safe-area-inset-bottom));transform:none;padding:3px;border-radius:30px}.tel #gatt button{width:54px;min-height:54px;border-radius:27px;font-size:10px;gap:1px}.tel #gatt button .i{width:23px;height:23px}.tel #gatt span{max-width:52px}
+.tel #gatt:not(.aperti) button:not([aria-pressed=true]){display:none}.tel #gatt.aperti{right:10px;border-radius:28px}.tel #gatt.aperti button{width:calc((100vw - 28px)/5);max-width:74px;font-size:11px}
+.tel #gioco:has(#gatt.aperti) :is(#gleva,#gcorri,#gpoll,#gopz){visibility:hidden}
+.tel #gpoll{right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);min-height:42px;padding:0 14px 0 9px;gap:7px;border-radius:21px}.tel #gpoll b{font-size:14px}.tel #gpoll small{display:none}.tel #gpoll .i{width:21px;height:21px}
+.tel #gopz,.tel.guida #gopz{left:auto;right:12px;transform:none;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);padding:3px;gap:3px;border-radius:19px;max-width:calc(100vw - 24px)}.tel #gopz .seg button,.tel.guida #gopz .seg button{min-height:38px;padding:0 10px;font-size:13.5px}.tel.guida:not(.trattore) #gopz{bottom:max(16px,env(safe-area-inset-bottom))}
+.tel #gpiazza{right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)}
+.tel.guida #gleva{bottom:max(16px,env(safe-area-inset-bottom))}.tel.guida #gcorri{bottom:max(16px,env(safe-area-inset-bottom))}
+.tel #gvai{right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 54px);gap:6px}.tel #gvai button,.tel #gvai #gdritto,.tel.trattore #gvai button:not(#gdritto){width:46px;height:46px;font-size:9.5px}.tel #gvai button .i,.tel #gvai #gdritto .i,.tel.trattore #gvai button:not(#gdritto) .i{width:20px;height:20px}
+.tel #gvolante{left:12px;bottom:max(14px,env(safe-area-inset-bottom));width:118px;height:118px}
+.tel .pedale{font-size:11.5px;gap:1px;border-radius:19px}.tel .pedale .i{width:23px;height:23px}.tel #gvia{right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:62px;height:96px}.tel #gfreno{right:80px;bottom:max(14px,env(safe-area-inset-bottom));width:54px;height:62px}
+.tel #gcambio{right:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 102px);width:122px;height:38px;padding:2px;border-radius:19px}.tel #gcambio button{width:38px;height:34px;border-radius:17px;font-size:20px}.tel #gcambio b{font-size:15px}.tel #gcambio small{font-size:10px;min-width:42px}
+.tel.trattore #gvai{right:auto;left:138px;bottom:max(14px,env(safe-area-inset-bottom));grid-template-columns:46px 46px;gap:6px}.tel.trattore #gvai #gdritto{grid-row:2;grid-column:1}.tel.trattore #gvai #ggiu{display:grid;grid-row:2;grid-column:2}.tel.trattore #gvai #ggiu[hidden]{display:none}#ggiu[aria-pressed=true]{color:var(--acc)}
+.tel.trattore #gpiu{display:grid;place-items:center;position:fixed;right:140px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 102px);width:38px;height:38px;border-radius:19px}.tel #gpiu .i{width:20px;height:20px}
+.tel.trattore.guida #gopz{left:auto;right:12px;transform:none;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 148px)}.tel.trattore:not(.campo):not(.opz) #gopz:not(:has(.forte)){display:none}
+.tel.campo :is(#gvolante,.pedale,#gcambio,#gvai,#gpiu){display:none!important}.tel.campo.trattore.guida #gopz{bottom:max(14px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}
+.tel #gfoglio{left:8px;right:8px;width:auto;bottom:max(8px,env(safe-area-inset-bottom));max-height:62%}.tel #gioco:has(#gfoglio:not([hidden])) :is(#gleva,#gcorri,#gatt,#gopz,#gvai,#gvolante,.pedale,#gcambio,#gpiu,#gpoll){visibility:hidden}
+.tel #gfoglio:has(.tocca){max-height:82%}
+@media (max-height:520px){.tel #gfoglio,.tel #gfoglio:has(.tocca){left:auto;right:8px;top:8px;width:min(370px,calc(100vw - 20px));max-height:none}.tel #gopz,.tel.guida #gopz{right:84px;bottom:max(16px,env(safe-area-inset-bottom))}.tel.trattore.guida #gopz{right:150px}}
+</style>
+<div id="gioco" hidden>
+  <div id="gvoli" aria-hidden="true"></div>
+  <div id="gsu"><div class="barra vetro"><button id="gora" aria-label="Il tempo: ora, velocità e stagione"></button><button id="gsoldi" aria-label="Mercato"></button></div><div class="barra vetro"><button class="tondo" id="gocchi" aria-label="Guarda con gli occhi del contadino" aria-pressed="false"></button><button class="tondo" id="gsuono" aria-label="Suoni" aria-pressed="true"></button><button class="tondo" id="gmappa" aria-label="Mappa della campagna e stato dei campi"></button><button class="tondo" id="gdacapo" aria-label="Il contadino: cani, mangime, vestiti"></button></div></div>
+  <button id="gob" class="vetro" aria-live="polite"></button>
+  <button id="gpoll" class="vetro"></button>
+  <div id="gopz" class="vetro" hidden></div>
+  <div id="gleva" role="application" aria-label="Leva per camminare"><i></i></div>
+  <button id="gcorri" class="vetro" aria-pressed="false" aria-label="Corri"></button>
+  <div id="gvolante" class="vetro" role="application" aria-label="Volante"><svg id="gvruota" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42.500" fill="none" stroke="var(--vol)" stroke-width="9"/><circle cx="50" cy="50" r="42.500" fill="none" stroke="var(--vol2)" stroke-width="1.200"/><path d="M50 50L12 45M50 50L88 45M50 50V90" stroke="var(--vol)" stroke-width="7.500" stroke-linecap="round"/><circle cx="50" cy="50" r="13.500" fill="var(--vol)"/><circle cx="50" cy="50" r="8" fill="none" stroke="var(--vol2)" stroke-width="1.200"/><path d="M45.500 7.500h9" stroke="var(--acc)" stroke-width="4.500" stroke-linecap="round"/></svg></div>
+  <button id="gvia" class="vetro pedale" aria-label="Acceleratore, tieni premuto"></button><button id="gfreno" class="vetro pedale" aria-label="Freno, da fermo va indietro"></button>
+  <div id="gcambio" class="vetro" role="group" aria-label="Marce"><button id="gmmeno" data-v="mmeno" aria-label="Marcia più bassa">−</button><span id="gmarcia" aria-live="polite"></span><button id="gmpiu" data-v="mpiu" aria-label="Marcia più alta">+</button></div>
+  <button id="gsolo" class="vetro" hidden></button>
+  <div id="gvai" role="group" aria-label="Vai dritto da solo" hidden><button id="gsin" class="vetro" data-v="sin" aria-label="Riga accanto a sinistra" hidden></button><button id="gdritto" class="vetro" data-v="dritto" aria-pressed="false" aria-label="Dritto da solo"></button><button id="gdes" class="vetro" data-v="des" aria-label="Riga accanto a destra" hidden></button><button id="ggiu" class="vetro" data-v="giu" aria-pressed="false"></button></div>
+  <button id="gpiu" class="vetro" aria-label="Attrezzo, seme, campi e scendi" aria-expanded="false"></button>
+  <div id="gatt" class="vetro" role="toolbar" aria-label="Attrezzi"></div>
+  <div id="gpiazza" class="vetro" hidden><button data-p="no">Annulla</button><button data-p="gira">Gira</button><button data-p="ok">Metti qui</button></div>
+  <div id="gdetto" class="vetro via" role="status"></div>
+  <section id="gfoglio" class="vetro" hidden></section>
+  <div id="gnero"></div>
+</div>
+<style>
+/* spazio per orologio, tacca e barra in basso quando gira come app */
+:root{--su-s:env(safe-area-inset-top,0px);--giu-s:env(safe-area-inset-bottom,0px);--sx-s:env(safe-area-inset-left,0px);--dx-s:env(safe-area-inset-right,0px)}
+#testa{top:calc(12px + var(--su-s));left:calc(14px + var(--sx-s));max-width:calc(100% - 28px - var(--sx-s) - var(--dx-s))}#piede{left:calc(14px + var(--sx-s));bottom:calc(12px + var(--giu-s))}
+#pann{top:calc(12px + var(--su-s));right:calc(14px + var(--dx-s));bottom:calc(12px + var(--giu-s))}
+@media (max-width:760px),(orientation:portrait){#pann{top:auto;right:0;bottom:0}#corpo{padding-bottom:calc(22px + var(--giu-s))}#piede{bottom:calc(43% + 12px)}#piede.giu{bottom:calc(66px + var(--giu-s))}#riapri{bottom:calc(12px + var(--giu-s))}.intero #piede{bottom:calc(12px + var(--giu-s))!important}}
+#gsu{translate:calc(var(--dx-s)*-1) var(--su-s)}#gob{translate:0 var(--su-s)}#gfoglio{translate:calc(var(--dx-s)*-1) var(--su-s)}#gatt,#gdetto,#gpiazza,#gopz{translate:0 calc(var(--giu-s)*-1)}#gpoll{translate:calc(var(--dx-s)*-1) calc(var(--giu-s)*-1)}#gleva,#gcorri{translate:var(--sx-s) calc(var(--giu-s)*-1)}#gvai,.pedale,#gcambio{translate:calc(var(--dx-s)*-1) calc(var(--giu-s)*-1)}#gvolante{translate:var(--sx-s) calc(var(--giu-s)*-1)}#gsolo{translate:var(--sx-s) var(--su-s)}
+@media (max-width:900px){#gsu{translate:var(--sx-s) var(--su-s)}#gfoglio{translate:0 calc(var(--giu-s)*-1)}}
+@media (max-width:900px) and (max-height:520px){#gfoglio{translate:calc(var(--dx-s)*-1) 0}}
+</style>
+<script src="modello.js"></script>
+<script src="cortile.js"></script>
+<script src="piante.js"></script>
+<script src="scena.js"></script>
+<script src="vetro.js"></script>
+<script src="persona.js"></script>
+<script src="bestie.js"></script>
+<script src="vita.js"></script>
+<script src="suoni.js"></script>
+<script src="meteo.js"></script>
+<script src="regole.js"></script>
+<script src="mappa.js"></script>
+<script src="cose.js"></script>
+<script src="catalogo.js"></script>
+<script src="pilota.js"></script>
+<script src="lavori.js"></script>
+<script src="gioco.js"></script>
+<script src="progetto.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
